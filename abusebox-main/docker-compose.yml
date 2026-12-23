@@ -1,0 +1,67 @@
+services:
+  backend:
+    image: ghcr.io/${GHCR_REPO:-bekkaze/abusebox}-backend:latest
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    # Values below use ${VAR:-default} so anything set in .env takes effect.
+    # (Plain literals here would silently override .env.)
+    # APP_SECRET_KEY: leave unset to auto-generate one, stored in the data volume.
+    environment:
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_SECRET_KEY=${APP_SECRET_KEY:-}
+      - APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      # Fixed on purpose: the database must live in the persistent volume
+      # (a DATABASE_URL copied from .env.example would point outside it).
+      - DATABASE_URL=sqlite:////app/data/app.db
+      - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME:-admin}
+      - DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:-admin@abusebox.local}
+      # Empty: the first start generates a password, prints it in the logs and
+      # saves it in the data volume (see "Quick start" in the README).
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-}
+      - DEFAULT_ADMIN_PHONE=${DEFAULT_ADMIN_PHONE:-11111111}
+      # Blacklist lookups go through the bundled resolver below, so Spamhaus and
+      # others see this server's IP rather than a public resolver they refuse.
+      # If it can't reach the internet's DNS directly, the system resolver is used.
+      - DNSBL_NAMESERVERS=${DNSBL_NAMESERVERS:-unbound}
+    depends_on:
+      - unbound
+    volumes:
+      - abusebox-data:/app/data
+    # The UI reaches the API through nginx at /api; this port is only for
+    # scripts on this machine (see docs/api.md).
+    ports:
+      - 127.0.0.1:8100:8100
+  unbound:
+    # Recursive resolver for blacklist lookups (only reachable inside this network).
+    image: klutchell/unbound:1.26.2@sha256:50cbeb32b5838a829a7226b19cb151f9535bd7f9f3190f950780f452fe807478
+    volumes:
+      - ./unbound:/etc/unbound/custom.conf.d:ro
+  frontend:
+    image: ghcr.io/${GHCR_REPO:-bekkaze/abusebox}-frontend:latest
+    build: ./frontend
+    # Wait for the API to answer /health, not merely for its container to be
+    # created: the backend runs migrations at startup, and until those finish
+    # nginx proxies /api to a socket that refuses the connection.
+    depends_on:
+      backend:
+        condition: service_healthy
+    # nginx serves the built UI and proxies /api to the backend, so the UI
+    # works from any hostname and the API docs are at /api/swagger/.
+    environment:
+      - BACKEND_URL=http://backend:8100
+    ports:
+      - 3000:3000
+
+volumes:
+  abusebox-data:
+
+# Uncomment to give the containers IPv6 as well. A few WHOIS and blacklist
+# servers block an individual IPv4 address while still answering that same
+# client over IPv6 (issue #36); without this the containers only have IPv4,
+# whatever the host has. Needs Docker Engine 27 or newer: older daemons refuse
+# to create the network unless they were started with --ipv6 and fixed-cidr-v6.
+# networks:
+#   default:
+#     enable_ipv6: true
