@@ -6,10 +6,10 @@ import Logo from '../components/shared/Logo';
 import { Field, Fields, StatusTag, linkClass } from '../components/shared/ui';
 import { useAuth } from '../services/auth/authProvider';
 
-const GITHUB_URL = 'https://github.com/bekkaze/abusebox';
+const GITHUB_URL = 'https://github.com/keshavgupta0612-eng/AbuseBox';
 const INSTALL = [
-  'git clone https://github.com/bekkaze/abusebox.git',
-  'cd abusebox',
+  'git clone https://github.com/keshavgupta0612-eng/AbuseBox.git',
+  'cd AbuseBox',
   'docker compose up -d',
 ];
 

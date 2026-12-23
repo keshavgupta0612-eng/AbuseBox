@@ -6,7 +6,7 @@ import { useAuth } from '../../services/auth/authProvider';
 import { useTheme } from '../../services/theme/themeProvider';
 import { secondaryButtonClass } from '../shared/ui';
 
-const GITHUB_URL = 'https://github.com/bekkaze/abusebox';
+const GITHUB_URL = 'https://github.com/keshavgupta0612-eng/AbuseBox';
 
 const linkItemClass =
   'inline-flex items-center h-9 px-3 rounded-md text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunk transition-colors ' +
