@@ -5,7 +5,7 @@ Every way to run AbuseBox, and what each release needs on upgrade.
 ## Docker (recommended)
 
 ```bash
-git clone https://github.com/bekkaze/abusebox.git
+git clone https://github.com/keshavgupta0612-eng/AbuseBox.git
 cd abusebox
 cp backend/.env.example .env    # optional: alerts, API keys, admin account
 docker compose up -d            # pulls the prebuilt images (add --build to build from source)
