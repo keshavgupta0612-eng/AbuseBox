@@ -1,2 +1,1 @@
-# AbuseBox
-Self-hosted monitor for IP/domain blacklists, SSL, SPF/DKIM/DMARC and uptime, with RFC 5782 validated results and a 0-100 risk score. FastAPI + React + Docker.
+Know your mail server is blacklisted before your users do. Self-hosted monitoring for the IPs and domains you run: DNS blacklists for IPv4, IPv6 and domain names, SSL and domain expiry, SPF/DKIM/DMARC and uptime, with a risk score that ranks what to fix first.
